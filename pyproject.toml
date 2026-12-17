@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "federated-mesh"
+version = "0.1.0"
+description = "Data mesh, Data Vault and federated learning for three legally separate insurers of one group."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Johannes Forster" }]
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "pyyaml>=6",
+    "duckdb>=1.1",
+    "jinja2>=3.1",
+    "markdown>=3.5",
+    "matplotlib>=3.8",
+    "vaultgen @ git+https://github.com/AiPunk/vaultgen@v0.1.0",
+    "fldemo @ git+https://github.com/AiPunk/federated-learning-demo@v0.2.0",
+    "ai-act-docs @ git+https://github.com/AiPunk/ai-act-docs@v0.1.0",
+    "pseudonymize-de @ git+https://github.com/AiPunk/pseudonymize-de@v0.2.0",
+    "data-contracts-lite @ git+https://github.com/AiPunk/data-contracts-lite@v0.1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+fedmesh = "fedmesh.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+fedmesh = ["templates/*.j2"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

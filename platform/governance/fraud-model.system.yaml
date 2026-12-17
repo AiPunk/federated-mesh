@@ -1,0 +1,47 @@
+# AI Act description of the group fraud model (checked with ai-act-docs).
+# Metrics are filled in automatically by `fedmesh run`.
+system:
+  name: Group Claims Fraud Score
+  version: 0.1.0
+  provider: Example Versicherungsgruppe, group data platform (fictitious)
+  role: provider
+  intended_purpose: >
+    Ranks incoming claims of the three group companies by fraud likelihood so
+    that the special investigations unit can review suspicious claims first.
+    The score never rejects or delays a claim on its own.
+  users: Special investigations units of Example Leben AG, Example Kranken AG and Example Sach AG
+  affected_persons: Claimants of the three companies
+
+classification:
+  # Insurance fraud detection is not listed in Annex III. Point 5(c) covers risk
+  # assessment and pricing in life and health insurance, not claims handling.
+  annex_iii: []
+  profiling: true
+  transparency: []
+
+model:
+  type: Logistic regression on 9 features, trained with FedProx across three companies
+  training_data: >
+    Data products leben/kranken/sach.claims-fraud-features (interface
+    claims-fraud-features@1). No raw data left any company; only feature
+    statistics and weight updates were exchanged.
+  evaluation_data: 30 % of each company's claims, stratified, 20 repeated splits
+  limitations: >
+    Synthetic demo data. Few confirmed fraud cases at Example Leben AG, so its
+    metrics vary strongly between splits.
+  fairness: No protected attributes in the feature set; free text is pseudonymised before feature extraction.
+  owner: Group data platform team
+
+documentation:
+  general:
+    intended_purpose: >
+      Prioritisation of claims for manual review by the special investigations
+      unit. Decisions on claims stay with people (GDPR Art. 22).
+    interactions: Reads only the published data products of the three companies.
+    distribution_form: Internal model artefact, executed by each company on its own infrastructure.
+  development:
+    methods: Federated feature scaling from summary statistics, then FedProx (federated-learning-demo).
+    data: Data products validated against their contracts with data-contracts-lite before training.
+    human_oversight: Every flagged claim is reviewed by an investigator; the score is shown with its main drivers.
+  metrics_rationale: AUC per company on its own claims, because each company uses the model on its own portfolio.
+  risk_management: Contract checks block training on invalid data; results are reviewed by the group model risk function.

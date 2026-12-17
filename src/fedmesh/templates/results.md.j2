@@ -1,0 +1,51 @@
+# Federated fraud model: results
+
+Three companies, one model, no shared rows. Each company evaluates every model
+on its **own** held-out claims (mean over {{ fed.repeats }} random splits).
+
+| Company | Claims | Confirmed fraud | AUC local only | AUC federated | Change | AUC pooled (not allowed) |
+|---|---:|---:|---:|---:|---:|---:|
+{% for d in fed.domains %}
+| {{ companies[d] }} | {{ fed.n_claims[d] }} | {{ fed.n_fraud[d] }} | {{ '%.3f' % fed.auc_local[d] }} | {{ '%.3f' % fed.auc_federated[d] }} | {{ '%+.3f' % (fed.auc_federated[d] - fed.auc_local[d]) }} | {{ '%.3f' % fed.auc_central[d] }} |
+{% endfor %}
+
+![Learning curve](learning_curve.png)
+
+## How to read this
+
+* The smallest company gains the most: it has too few fraud cases to learn
+  the pattern alone.
+* Not every participant gains. A company with enough data of its own can lose
+  a little, because the joint model also fits the others. Whether that is
+  acceptable is a governance decision of the group, not a technical detail.
+* The pooled benchmark is shown only for comparison. Pooling raw claims across
+  legally separate insurers is exactly what the setup avoids.
+
+## What crossed company borders
+
+| Message | Content |
+|---|---|
+| Feature statistics | count, sum and sum of squares per feature, once |
+| Weight updates | {{ fed.weights | length }} numbers per company and round, {{ rounds }} rounds |
+| Rows, names, descriptions | never |
+
+## Learned weights (standardised features)
+
+| Feature | Weight |
+|---|---:|
+{% for k, v in fed.weights.items() %}
+| `{{ k }}` | {{ '%+.2f' % v }} |
+{% endfor %}
+
+## Data Vault per company
+
+Each company keeps its full history in its own vault (built with vaultgen).
+Only the product table derived from it is published.
+
+| Company | Table | Rows |
+|---|---|---:|
+{% for d, counts in vaults.items() %}
+{% for t, n in counts.items() %}
+| {{ companies[d] if loop.first else "" }} | `{{ t }}` | {{ n }} |
+{% endfor %}
+{% endfor %}

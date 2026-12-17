@@ -1,0 +1,17 @@
+# Data Vault of Example Leben AG, built with vaultgen from the core system extract.
+name: leben
+record_source: leben_bestand
+hubs:
+  - {name: vertrag, business_key: vertragsnr, source: vertraege}
+  - {name: leistungsfall, business_key: leistungsnr, source: leistungsfaelle}
+links:
+  - {name: leistungsfall_vertrag, hubs: [leistungsfall, vertrag], source: leistungsfaelle}
+satellites:
+  - name: vertrag_details
+    parent: vertrag
+    source: vertraege
+    attributes: {versicherungsnehmer: VARCHAR, beginn: DATE, versicherungssumme: "DECIMAL(12, 2)", vertriebsweg: VARCHAR}
+  - name: leistungsfall_details
+    parent: leistungsfall
+    source: leistungsfaelle
+    attributes: {ereignis: DATE, eingang: DATE, betrag: "DECIMAL(12, 2)", schilderung: VARCHAR, betrug_bestaetigt: INTEGER}

@@ -1,0 +1,15 @@
+# Three legally separate insurers of one group. Under § 8 Abs. 4 VAG life and
+# substitutive health insurance must each be run by their own company, and the
+# GDPR knows no group privilege: raw claims data may not simply be pooled.
+group: Example Versicherungsgruppe (fictitious)
+domains:
+  leben:   {company: Example Leben AG,   description: Life insurance}
+  kranken: {company: Example Kranken AG, description: Private health insurance}
+  sach:    {company: Example Sach AG,    description: Property and casualty (motor, household)}
+interface: platform/interfaces/claims-fraud-features.yaml
+federation:
+  rounds: 40
+  local_epochs: 2
+  prox_mu: 0.05
+  test_share: 0.3
+  repeats: 20

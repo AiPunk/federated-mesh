@@ -1,0 +1,17 @@
+# Data Vault of Example Sach AG (motor and household).
+name: sach
+record_source: sach_schaden
+hubs:
+  - {name: police, business_key: policennr, source: policen}
+  - {name: schaden, business_key: schadennr, source: schaeden}
+links:
+  - {name: schaden_police, hubs: [schaden, police], source: schaeden}
+satellites:
+  - name: police_details
+    parent: police
+    source: policen
+    attributes: {kunde: VARCHAR, beginn: DATE, sparte: VARCHAR, versicherungssumme: "DECIMAL(12, 2)", meldeweg: VARCHAR}
+  - name: schaden_details
+    parent: schaden
+    source: schaeden
+    attributes: {schadentag: DATE, gemeldet_am: DATE, schadenhoehe: "DECIMAL(12, 2)", beschreibung: VARCHAR, betrug: VARCHAR}

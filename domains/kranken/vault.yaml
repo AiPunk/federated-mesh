@@ -1,0 +1,17 @@
+# Data Vault of Example Kranken AG.
+name: kranken
+record_source: kranken_leistung
+hubs:
+  - {name: police, business_key: police_id, source: policen}
+  - {name: erstattung, business_key: erstattung_id, source: erstattungen}
+links:
+  - {name: erstattung_police, hubs: [erstattung, police], source: erstattungen}
+satellites:
+  - name: police_details
+    parent: police
+    source: policen
+    attributes: {versicherte_person: VARCHAR, vertragsbeginn: DATE, kanal: VARCHAR}
+  - name: erstattung_details
+    parent: erstattung
+    source: erstattungen
+    attributes: {behandlung: DATE, eingang: DATE, rechnungsbetrag: "DECIMAL(12, 2)", notiz: VARCHAR, sius_befund: VARCHAR}

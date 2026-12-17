@@ -1,0 +1,48 @@
+id: claims-fraud-features
+version: 1.0.0
+kind: interface
+description: >
+  Claim-level features every company publishes in exactly this form, so that
+  one fraud model can be trained across companies without moving raw data.
+  Semantics are fixed here, mapping from each source system is the domain's job.
+fields:
+  - name: claim_key
+    type: string
+    required: true
+    description: Pseudonymous key (hash) of the claim, not reversible outside the domain
+  - name: reporting_delay_days
+    type: integer
+    required: true
+    min: 0
+    description: Days between the insured event and the report to the insurer
+  - name: policy_age_days
+    type: integer
+    required: true
+    min: 0
+    description: Days between policy start and the insured event
+  - name: amount_vs_median
+    type: number
+    required: true
+    min: 0
+    description: Claimed amount divided by the median claim amount of the same line in the publishing company
+  - name: prior_claims_3y
+    type: integer
+    required: true
+    min: 0
+    description: Earlier claims on the same policy within three years before this claim
+  - name: channel
+    type: string
+    required: true
+    allowed: [online, agent, phone, mail]
+    description: Reporting channel, mapped to a common vocabulary
+  - name: text_flags
+    type: integer
+    required: true
+    min: 0
+    description: Number of risk phrases in the pseudonymised claim description
+  - name: is_fraud
+    type: integer
+    required: true
+    min: 0
+    max: 1
+    description: 1 if the special investigations unit confirmed fraud (training label)
